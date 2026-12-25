@@ -136,7 +136,7 @@ var BATTLEPLANS = ['','The Approach to Karak Vanggaz(坑道の入口)','途中�
 /* ===== 状態 ===== */
 function uid(){ return 'u'+Math.random().toString(36).slice(2,9); }
 function blankLog(n){ return {no:n||1,plan:'',opp:'',res:'',my:'',their:'',rew:'',up1:'',up2:'',ap:[],memo:''}; }
-function blankUnit(hero, rank){ return {uid:uid(),name:'',warscroll:'',hero:!!hero,big:false,unique:false,pts:'',models:'',path:'',rank:rank||0,ab:['','','',''],abx:['','','',''],enh:'',enhx:'',art:'',artx:'',memo:''}; }
+function blankUnit(hero, rank){ return {uid:uid(),name:'',warscroll:'',hero:!!hero,big:false,unique:false,pts:'',models:'',path:'',rank:rank||0,ab:['','','',''],abx:['','','',''],enh:'',enhx:'',enhn:'',art:'',artx:'',artn:'',abn:['','','',''],memo:''}; }
 function blankReg(name, first){ return {name:name||'', units:[blankUnit(true, first?1:0)]}; }
 function blank(){
   return {
@@ -154,6 +154,7 @@ function fixUnit(u){
   if(!u.uid) u.uid=uid();
   u.rank = Math.max(0, Math.min(4, parseInt(u.rank,10)||0));
   u.ab = (Array.isArray(u.ab)?u.ab:[]).concat(['','','','']).slice(0,4);
+  u.abn = (Array.isArray(u.abn)?u.abn:[]).concat(['','','','']).slice(0,4);
   u.abx = (Array.isArray(u.abx)?u.abx:[]).concat(['','','','']).slice(0,4);
   if (u.path && !PMAP[u.path] && u.path!==OTHER) u.path='';
   return u;
@@ -270,6 +271,7 @@ function abilBlock(u, base){
       var opts=[['','(選択してください)'],['A',pair[0][0]],['B',pair[1][0]]];
       h+='<select data-k="'+base+'.ab.'+(r-1)+'" data-r="1" style="width:auto;max-width:100%">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';
       if (cur && pair[cur==='A'?0:1][2]){ var a=pair[cur==='A'?0:1]; h+='<div class="det"><span class="tm">['+esc(a[1])+']</span>\n'+esc(a[2])+'</div>'; }
+      else if (cur) { h+='<textarea rows="1" data-k="'+base+'.abn.'+(r-1)+'" placeholder="効果・使用タイミングをメモ(ルールブックを見て記入)" style="margin-top:3px">'+esc(u.abn[r-1])+'</textarea>'; }
     } else {
       h+='<textarea rows="1" data-k="'+base+'.abx.'+(r-1)+'" placeholder="アビリティ名と効果を記入">'+esc(u.abx[r-1])+'</textarea>';
     }
@@ -280,6 +282,11 @@ function abilBlock(u, base){
 function listSel(arr, key, val, label, base, rr){
   var o=[['','(なし)']].concat(arr.map(function(x){return [x[0],x[0]];})); o.push([OTHER,'その他(自由入力)']);
   return sel(base+'.'+key, val, label, o, '', true);
+}
+function noteOrDetail(arr, name, path, val, ph){
+  if (!name) return '';
+  var d = detailOf(arr, name);
+  return d || area(path, val, '', '', ph);
 }
 function detailOf(arr, name){
   for (var i=0;i<arr.length;i++) if (arr[i][0]===name && arr[i][2]) return '<div class="det" style="font-size:12px;background:#f6f1e4;border-radius:3px;padding:4px 6px;margin-top:2px;white-space:pre-wrap"><span class="tm" style="color:#666">['+esc(arr[i][1])+']</span>\n'+esc(arr[i][2])+'</div>';
@@ -315,8 +322,8 @@ function renderUnits(){
         '</div>'+
         abilBlock(u,p)+
         '<div class="grid g4" style="margin-top:6px">'+
-        '<div class="span2">'+listSel(ENHS,'enh',u.enh,'強化(エンハンスメント)',p)+(u.enh===OTHER?area(p+'.enhx',u.enhx,'','',  '強化の名前と効果(自軍バトルトームなど)'):detailOf(ENHS,u.enh))+'</div>'+
-        '<div class="span2">'+listSel(ARTS,'art',u.art,'神器(アーティファクト)',p)+(u.art===OTHER?area(p+'.artx',u.artx,'','','神器の名前と効果(自軍バトルトームなど)'):detailOf(ARTS,u.art))+'</div>'+
+        '<div class="span2">'+listSel(ENHS,'enh',u.enh,'強化(エンハンスメント)',p)+(u.enh===OTHER?area(p+'.enhx',u.enhx,'','',  '強化の名前と効果(自軍バトルトームなど)'):noteOrDetail(ENHS,u.enh,p+'.enhn',u.enhn,'強化の効果をメモ(ルールブックを見て記入)'))+'</div>'+
+        '<div class="span2">'+listSel(ARTS,'art',u.art,'神器(アーティファクト)',p)+(u.art===OTHER?area(p+'.artx',u.artx,'','','神器の名前と効果(自軍バトルトームなど)'):noteOrDetail(ARTS,u.art,p+'.artn',u.artn,'神器の効果をメモ(ルールブックを見て記入)'))+'</div>'+
         area(p+'.memo',u.memo,'メモ(追加能力など)','span4')+
         '</div></div>';
     });
