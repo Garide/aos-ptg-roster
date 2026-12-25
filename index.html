@@ -322,9 +322,9 @@ function renderUnits(){
         '</div>'+
         abilBlock(u,p)+
         '<div class="grid g4" style="margin-top:6px">'+
-        '<div class="span2">'+listSel(ENHS,'enh',u.enh,'英雄特性(強化)',p)+(u.enh===OTHER?area(p+'.enhx',u.enhx,'','',  '英雄特性の名前と効果(自軍バトルトームなど)'):noteOrDetail(ENHS,u.enh,p+'.enhn',u.enhn,'英雄特性の効果をメモ(ルールブックを見て記入)'))+'</div>'+
-        '<div class="span2">'+listSel(ARTS,'art',u.art,'神器(アーティファクト)',p)+(u.art===OTHER?area(p+'.artx',u.artx,'','','神器の名前と効果(自軍バトルトームなど)'):noteOrDetail(ARTS,u.art,p+'.artn',u.artn,'神器の効果をメモ(ルールブックを見て記入)'))+'</div>'+
-        area(p+'.memo',u.memo,'メモ(追加能力など)','span4')+
+        ((gen&&leader)||u.enh||u.art ? ('<div class="span2">'+listSel(ENHS,'enh',u.enh,'英雄特性(強化)',p)+(u.enh===OTHER?area(p+'.enhx',u.enhx,'','',  '英雄特性の名前と効果(自軍バトルトームなど)'):noteOrDetail(ENHS,u.enh,p+'.enhn',u.enhn,'英雄特性の効果をメモ(ルールブックを見て記入)'))+'</div>'+
+        '<div class="span2">'+listSel(ARTS,'art',u.art,'神器(アーティファクト)',p)+(u.art===OTHER?area(p+'.artx',u.artx,'','','神器の名前と効果(自軍バトルトームなど)'):noteOrDetail(ARTS,u.art,p+'.artn',u.artn,'神器の効果をメモ(ルールブックを見て記入)'))+'</div>') : '')+
+        area(p+'.memo',u.memo,(gen&&leader)?'メモ(追加能力など)':'メモ(追加能力・他のユニットから得た神器など)','span4')+
         '</div></div>';
     });
     html+='<button class="small addbtn" data-act="uadd" data-ri="'+ri+'">+ ユニット追加(連隊'+(ri+1)+')</button></div>';
