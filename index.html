@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>栄光への道 ロースター(冷厳峰)</title>
+<style>
+  :root { --bg:#f4f1ea; --card:#fff; --ink:#222; --sub:#666; --line:#cfc8b8; --accent:#7a3b1d; --accent2:#b5651d; --gen:#1d5c7a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Yu Gothic UI","Meiryo",system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.4; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; color: var(--accent); }
+  h2 { font-size: 15px; margin: 0 0 8px; color: #fff; background: var(--accent); padding: 4px 10px; border-radius: 4px; }
+  .note { color: var(--sub); font-size: 12px; margin: 0 0 8px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 12px; }
+  button { font: inherit; padding: 6px 12px; border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:4px; cursor:pointer; }
+  button.primary { background: var(--accent); color:#fff; }
+  button.small { padding: 2px 8px; font-size: 12px; }
+  button.danger { border-color:#a33; color:#a33; }
+  section { background: var(--card); border:1px solid var(--line); border-radius:6px; padding: 10px; margin-bottom: 14px; }
+  label { display:block; font-size: 11px; color: var(--sub); margin-bottom: 1px; }
+  input[type=text], input[type=number], select, textarea { width:100%; font: inherit; padding: 4px 6px; border:1px solid var(--line); border-radius:3px; background:#fffef9; color:var(--ink); }
+  textarea { resize: vertical; min-height: 28px; overflow:hidden; }
+  .grid { display:grid; gap: 8px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .span2 { grid-column: span 2; }
+  .span4 { grid-column: 1 / -1; }
+  .reg { border:2px solid var(--accent2); border-radius:6px; padding:8px; margin-bottom:14px; background:#fbf7ee; }
+  .reg.gen { border-color: var(--gen); background:#f1f7fa; }
+  .reg-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .reg-head .title { font-weight:bold; color:var(--accent); white-space:nowrap; }
+  .reg.gen .reg-head .title { color: var(--gen); }
+  .reg-head .nm { flex:1; min-width:140px; }
+  .cnt { font-size:12px; }
+  .unit { border:1px solid var(--line); border-left: 5px solid var(--accent2); border-radius:4px; padding:8px; margin-bottom:8px; background:#fffdf8; break-inside: avoid; }
+  .unit.leader { border-left-color: var(--accent); }
+  .reg.gen .unit.leader { border-left-color: var(--gen); background:#f8fcff; }
+  .unit-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .badge { font-size:11px; color:#fff; background:var(--accent2); border-radius:10px; padding:1px 8px; white-space:nowrap; }
+  .badge.l { background: var(--accent); }
+  .reg.gen .badge.l { background: var(--gen); }
+  .unit-head .acts { margin-left:auto; display:flex; gap:4px; align-items:center; }
+  .unit-head .acts select { width:auto; padding:2px; font-size:12px; }
+  .chk { display:flex; align-items:center; gap:4px; font-size:12px; white-space:nowrap; }
+  .chk input { width:auto; }
+  .abil { border-top:1px dashed var(--line); margin-top:6px; padding-top:4px; }
+  .abil .rk { font-weight:bold; font-size:12px; color:var(--accent); }
+  .abil .det { font-size:12px; color:#333; background:#f6f1e4; border-radius:3px; padding:4px 6px; margin-top:2px; white-space:pre-wrap; }
+  .abil .tm { color: var(--sub); font-size:11px; }
+  .tome { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .row { display:grid; grid-template-columns: 1fr 2fr auto; gap:4px; margin-bottom:4px; align-items:start; }
+  .grow { display:grid; grid-template-columns: 1fr 2fr 70px auto; gap:4px; margin-bottom:4px; align-items:start; }
+  table { width:100%; border-collapse: collapse; }
+  th, td { border:1px solid var(--line); padding: 2px; vertical-align: top; }
+  th { background:#efe8d8; font-size: 11px; text-align:left; padding: 3px 4px; }
+  td input, td textarea, td select { border:none; background:transparent; }
+  .warn { color:#a33; font-weight:bold; }
+  .ok { color:#2a6a2a; }
+  .hint { font-size: 11px; color: var(--sub); }
+  .sumbox { font-size:13px; margin-top:6px; }
+  #warns { margin-top:6px; font-size:12px; }
+  #warns div { color:#a33; font-weight:bold; }
+  @media (max-width: 720px) {
+    .g4 { grid-template-columns: repeat(2, 1fr); }
+    .g3, .tome { grid-template-columns: 1fr; }
+    .grow { grid-template-columns: 1fr 1fr 70px auto; }
+    .logwrap { overflow-x:auto; }
+    table.log { min-width: 700px; }
+  }
+  .uname { flex:1; min-width:0; }
+  @media screen and (max-width: 720px) {
+    .unit-head { flex-wrap:wrap; }
+    .uname { order:1; flex:0 0 100%; }
+    .uname input { font-size:16px; padding:8px; }
+  }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    body { background:#fff; font-size: 10.5px; }
+    .wrap { max-width:none; padding:0; }
+    .noprint, .toolbar, .acts, .rowdel, .addbtn { display:none !important; }
+    section { border:1px solid #999; padding: 6px; margin-bottom: 8px; border-radius:0; }
+    h2 { background:#fff; color:#000; border-bottom: 2px solid #000; border-radius:0; padding: 1px 0; }
+    input[type=text], input[type=number], select, textarea { border:none; border-bottom:1px solid #999; border-radius:0; background:#fff; padding:1px 2px; -webkit-appearance:none; appearance:none; }
+    select { background-image:none; }
+    .reg, .reg.gen { background:#fff; border:1px solid #666; break-inside: auto; }
+    .unit { border-left-width: 3px; background:#fff; break-inside: avoid; }
+    .abil .det { background:#fff; border:1px solid #ddd; }
+    .pagebreak { break-before: page; }
+    #warns { display:none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>栄光への道 ロースター <small style="font-size:12px;color:#666">冷厳峰 / Age of Sigmar 4th</small></h1>
+  <p class="note noprint">入力内容はこのブラウザに自動保存されます。PDFにするには「印刷 / PDF出力」を押し、送信先で「PDFに保存」を選んでください。別の端末に移すときは「データ保存」「データ読込」を使います。</p>
+  <p class="note noprint" style="background:#fff3d6;border:1px solid #e0c070;padding:6px 8px;border-radius:4px">この公開版には、ルールブックの効果文は含まれていません(名前のみ)。効果は各自のルールブックで確認し、必要なものは各ユニットの「メモ」などに自分で書き込んでください。</p>
+  <div class="toolbar">
+    <button class="primary" id="btnPrint">印刷 / PDF出力</button>
+    <button id="btnExport">データ保存(JSON)</button>
+    <button id="btnImport">データ読込</button>
+    <button class="danger" id="btnReset">全消去</button>
+    <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+  </div>
+  <div id="warns"></div>
+
+  <section id="s-head"></section>
+  <section id="s-gen"></section>
+  <section id="s-units"></section>
+  <section id="s-tome" class="pagebreak"></section>
+  <section id="s-rewards"></section>
+  <section id="s-log"></section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY = 'ptg_grymmpeaks_roster_v2';
+var OLDKEY = 'ptg_grymmpeaks_roster_v1';
+
+/* ===== 冷厳峰の道データ(ルールブックより転記)  ability = [名前, タイミング, 効果] ===== */
+var RANKS = ['未取得','志願者','精鋭','強大','伝説'];
+var PATHS = [{"id":"armourer","n":"甲冑師の道","elig":"歩兵・英雄のみ","who":"h","ranks":[[["重装の巨躯","",""],["強化首当て","",""]],[["分割装甲","",""],["ルーン強化されたシャモナイト","",""]],[["名匠仕立ての装甲","",""],["引き込み式スパイク","",""]],[["迷信的な護符","",""],["輝鎖装甲","",""]]]},{"id":"metallurgist","n":"冶金師の道","elig":"歩兵・英雄のみ","who":"h","ranks":[[["錬金薬","",""],["金属毒","",""]],[["採掘者の眼光","",""],["精巧な装置","",""]],[["粘着球","",""],["エントロピックスフィア","",""]],[["至高の錬成薬","",""],["綻びの精髄","",""]]]},{"id":"charter","n":"契約監督師の道","elig":"英雄のみ","who":"h","ranks":[[["やかましい監督者","",""],["奪われるのをただ黙って見てるってのか?","",""]],[["明瞭にして果断","",""],["無骨にして不屈","",""]],[["一枚上手","",""],["威圧する眼光","",""]],[["臨時の増員","",""],["失せろ!","",""]]]},{"id":"workhorse","n":"乗騎の道","elig":"騎兵・英雄のみ","who":"h","ranks":[[["遮眼革","",""],["老いてなお頑強","",""]],[["牽引力","",""],["強靭な輸送獣","",""]],[["冷静で気骨ある気性","",""],["群れを統べる獣","",""]],[["蹂躙する者","",""],["抑えがたい意志","",""]]]},{"id":"blast","n":"発破手の道","elig":"歩兵でない英雄、または戦闘兵器・ユニットのみ","who":"b","ranks":[[["用心深きもの","",""],["熟練の古兵","",""]],[["抜け道はまだある","",""],["容赦なき掘削班","",""]],[["鋭い眼の工兵","",""],["地を鳴らす者","",""]],[["時限爆弾","",""],["標的照明弾","",""]]]},{"id":"prospector","n":"探鉱者の道","elig":"英雄でない歩兵・ユニットのみ","who":"n","ranks":[[["抜け目なき収集家","",""],["汚ねぇ手で触れるな!","",""]],[["一攫千金","",""],["頑強なる探索者","",""]],[["鉱夫に手を出すな","",""],["紛いもの","",""]],[["永遠の探鉱者","",""],["伝説の財宝狩り","",""]]]},{"id":"cart","n":"運搬者の道","elig":"英雄でないユニットのみ","who":"n","ranks":[[["先取こそ最大の利","",""],["密輸業者と破壊工作員","",""]],[["信頼できる遮蔽","",""],["緊急修理","",""]],[["運送の達人","",""],["脚を止めるんじゃない!","",""]],[["資材投棄","",""],["搬出作業班","",""]]]},{"id":"beast","n":"地下獣の道","elig":"英雄でない獣兵、または英雄でない大型獣・ユニットのみ","who":"n","ranks":[[["闇に潜む恐怖","",""],["大振り","",""]],[["解き放たれしもの","",""],["闇を這いずるもの","",""]],[["獰猛なる防衛本能","",""],["領域石を貪るもの","",""]],[["留められぬ恐怖","",""],["漆黒爪","",""]]]}];
+var PMAP = {}; PATHS.forEach(function(p){ PMAP[p.id]=p; });
+var ENHS = [["まだだ!まだ終わっていない!","",""],["論功行賞を貴ぶ者","",""],["庇護本能","",""],["達人機械技師","",""],["秘宝を見抜く眼光","",""],["苛烈なる監督者","",""]];
+var ARTS = [["錆びたシャベル","",""],["年代物のルーンのつるはし","",""],["惑わしの護符","",""],["埃を被った防具","",""],["不協和のルーン","",""],["古きドゥアーディンのヘッドライト","",""]];
+var SPELLS = [["ルルキルの浮遊ランタン",0,""],["黄金狂の呪い",0,""],["石から鉄へ",0,""],["影潜り",0,""],["鉱夫の戦慄",0,""]];
+var PRAYERS = [["途絶の呪い",0,""],["汝が財宝を顕せ",0,""],["光の標",0,""],["洞穴の狡知",0,""],["神の御心のままに",0,""],["盗人への報い",0,""]];
+var OTHER = '__other';
+
+var GEN_PRESET = ['大氏族(陣営の選択)','由来','欠点','特殊ユニットになるか','変異','強化'];
+var BATTLEPLANS = ['','The Approach to Karak Vanggaz(坑道の入口)','途中の戦い','Hall of the Silver Throne(最終戦)','その他(自由入力)'];
+
+/* ===== 状態 ===== */
+function uid(){ return 'u'+Math.random().toString(36).slice(2,9); }
+function blankLog(n){ return {no:n||1,plan:'',opp:'',res:'',my:'',their:'',rew:'',up1:'',up2:'',ap:[],memo:''}; }
+function blankUnit(hero, rank){ return {uid:uid(),name:'',warscroll:'',hero:!!hero,big:false,unique:false,pts:'',models:'',path:'',rank:rank||0,ab:['','','',''],abx:['','','',''],enh:'',enhx:'',art:'',artx:'',memo:''}; }
+function blankReg(name, first){ return {name:name||'', units:[blankUnit(true, first?1:0)]}; }
+function blank(){
+  return {
+    h:{player:'',army:'',faction:'',formation:'',startPts:'1000',stage:'',wins:'',losses:'',memo:''},
+    gen:{fateMax:'10', rows:[{k:'',v:'',p:'',m:''}], memo:''},
+    regs:[blankReg('ジェネラル連隊', true)],
+    tome:{lore:'', src:{spells:'',prayers:''}, spells:[{n:'',e:''}], prayers:[{n:'',e:''}], manifs:[{n:'',e:''}]},
+    rewards:[{n:'',e:''}],
+    log:[blankLog(1)]
+  };
+}
+var S;
+function fixUnit(u){
+  u = Object.assign(blankUnit(), u||{});
+  if(!u.uid) u.uid=uid();
+  u.rank = Math.max(0, Math.min(4, parseInt(u.rank,10)||0));
+  u.ab = (Array.isArray(u.ab)?u.ab:[]).concat(['','','','']).slice(0,4);
+  u.abx = (Array.isArray(u.abx)?u.abx:[]).concat(['','','','']).slice(0,4);
+  if (u.path && !PMAP[u.path] && u.path!==OTHER) u.path='';
+  return u;
+}
+function merge(base, src){
+  src = src||{};
+  Object.keys(src).forEach(function(k){ if(k!=='units') base[k]=src[k]; });
+  if (!Array.isArray(src.regs) && Array.isArray(src.units)) { // v1 からの移行
+    base.regs = [{name:'ジェネラル連隊', units:src.units}];
+  }
+  base.h = Object.assign(blank().h, base.h||{});
+  base.gen = Object.assign(blank().gen, base.gen||{});
+  if(!base.gen.rows||!base.gen.rows.length) base.gen.rows=[{k:'',v:'',p:'',m:''}];
+  base.regs = (base.regs&&base.regs.length?base.regs:blank().regs).map(function(r){
+    var us=(r.units&&r.units.length?r.units:[blankUnit(true)]).map(fixUnit);
+    return {name:r.name||'', units:us};
+  });
+  base.tome = Object.assign(blank().tome, base.tome||{});
+  var oldSrc = base.tome.src; base.tome.src = Object.assign({spells:'',prayers:''}, oldSrc||{});
+  ['spells','prayers'].forEach(function(k){ // 旧データからの推定
+    if (base.tome.src[k]) return;
+    var l=(base.tome[k]||[]).filter(function(r){return r.n;});
+    if (l.length) base.tome.src[k] = l.every(function(r){return r.c;}) ? 'common' : 'army';
+  });
+  base.log = (base.log&&base.log.length?base.log:[blankLog(1)]).map(function(r){ return Object.assign(blankLog(), r); });
+  if(!base.rewards||!base.rewards.length) base.rewards=[{n:'',e:''}];
+  return base;
+}
+function load(){
+  try {
+    var r = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY);
+    if (r) return merge(blank(), JSON.parse(r));
+  } catch(e){}
+  return blank();
+}
+var timer;
+function save(){ clearTimeout(timer); timer=setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 200); }
+
+/* ===== 部品 ===== */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function inp(path, val, label, type, cls){
+  return '<div'+(cls?' class="'+cls+'"':'')+'><label>'+label+'</label><input type="'+(type||'text')+'" data-k="'+path+'" value="'+esc(val)+'"></div>';
+}
+function area(path, val, label, cls, ph){
+  return '<div'+(cls?' class="'+cls+'"':'')+'>'+(label?'<label>'+label+'</label>':'')+'<textarea rows="1" data-k="'+path+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val)+'</textarea></div>';
+}
+function chk(path, val, label, rr){
+  return '<label class="chk"><input type="checkbox" data-k="'+path+'"'+(rr?' data-r="1"':'')+(val?' checked':'')+'>'+label+'</label>';
+}
+function sel(path, val, label, opts, cls, rr){
+  return '<div'+(cls?' class="'+cls+'"':'')+'>'+(label?'<label>'+label+'</label>':'')+'<select data-k="'+path+'"'+(rr?' data-r="1"':'')+'>'+opts.map(function(o){
+    var v=Array.isArray(o)?o[0]:o, t=Array.isArray(o)?o[1]:o; return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+'</select></div>';
+}
+function num(v){ var n=parseFloat(v); return isNaN(n)?0:n; }
+
+/* ===== 軍勢情報 ===== */
+function renderHead(){
+  var h=S.h;
+  document.getElementById('s-head').innerHTML =
+    '<h2>軍勢情報</h2><div class="grid g4">'+
+    inp('h.player',h.player,'プレイヤー名(=ジェネラルの名前)')+
+    inp('h.army',h.army,'軍勢名')+
+    inp('h.faction',h.faction,'①陣営')+
+    inp('h.formation',h.formation,'②戦闘陣形')+
+    inp('h.startPts',h.startPts,'編成ポイント(1000p)','number')+
+    '<div><label>現在の合計ポイント(自動)</label><div id="totPts" style="padding:4px 0;font-weight:bold"></div></div>'+
+    sel('h.stage',h.stage,'現在のバトルプラン / 進行度',BATTLEPLANS)+
+    '<div class="grid" style="grid-template-columns:1fr 1fr">'+inp('h.wins',h.wins,'勝','number')+inp('h.losses',h.losses,'敗','number')+'</div>'+
+    '<div><label>通算 鉱石ポイント(ログより自動)</label><div id="orePts" style="padding:4px 0;font-weight:bold"></div></div>'+
+    area('h.memo',h.memo,'メモ','span4')+
+    '</div>';
+}
+
+/* ===== ジェネラル作成(昇化の金床) ===== */
+function renderGen(){
+  var g=S.gen, rows='';
+  g.rows.forEach(function(r,i){
+    var p='gen.rows.'+i+'.';
+    rows+='<div class="grow"><input type="text" data-k="'+p+'k" value="'+esc(r.k)+'" placeholder="項目(例:大氏族)">'+
+      '<input type="text" data-k="'+p+'v" value="'+esc(r.v)+'" placeholder="選んだ内容">'+
+      '<input type="number" data-k="'+p+'p" value="'+esc(r.p)+'" placeholder="消費FP">'+
+      '<button class="small danger rowdel" data-act="gdel" data-i="'+i+'">×</button></div>'+
+      '<div style="margin:-2px 0 6px"><textarea rows="1" data-k="'+p+'m" placeholder="効果メモ(任意)">'+esc(r.m)+'</textarea></div>';
+  });
+  document.getElementById('s-gen').innerHTML=
+    '<h2>ジェネラル作成(昇化の金床)</h2>'+
+    '<p class="note">運命ポイント(FP)の上限は10点です。陣営ごとの選択項目(大氏族・由来・欠点・特殊ユニット・変異・強化など)を、選んだ内容とFP消費で記録します。欠点などでFPが増える場合はマイナスで入力してください。</p>'+
+    '<div class="grid g4" style="margin-bottom:6px">'+inp('gen.fateMax',g.fateMax,'運命ポイント上限','number')+
+    '<div class="span2"><label>運命ポイント使用状況(自動)</label><div id="fpSum" style="padding:4px 0;font-weight:bold"></div></div></div>'+
+    rows+
+    '<button class="small addbtn" data-act="gadd">+ 項目追加</button> '+
+    '<button class="small addbtn" data-act="gpreset">項目名の例を入れる(大氏族/由来/欠点/特殊ユニット/変異/強化)</button>'+
+    '<div style="margin-top:8px">'+area('gen.memo',g.memo,'ジェネラルのメモ(設定・モデル・ベースサイズなど)')+'</div>';
+}
+
+/* ===== 連隊とユニット ===== */
+function pathOptions(u){
+  var o=[['','(未選択)']];
+  PATHS.forEach(function(p){
+    var ok = p.who==='b' || (u.hero ? p.who==='h' : p.who==='n');
+    if (ok) o.push([p.id, p.n+'('+p.elig+')']);
+  });
+  o.push([OTHER,'その他(自軍バトルトームの道など・自由入力)']);
+  return o;
+}
+function abilBlock(u, base){
+  var h='';
+  if (!u.path || !u.rank) return h;
+  var P = PMAP[u.path];
+  for (var r=1; r<=u.rank; r++){
+    h+='<div class="abil"><span class="rk">'+RANKS[r]+'ランクのアビリティ</span> ';
+    if (P){
+      var pair=P.ranks[r-1], cur=u.ab[r-1];
+      var opts=[['','(選択してください)'],['A',pair[0][0]],['B',pair[1][0]]];
+      h+='<select data-k="'+base+'.ab.'+(r-1)+'" data-r="1" style="width:auto;max-width:100%">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';
+      if (cur && pair[cur==='A'?0:1][2]){ var a=pair[cur==='A'?0:1]; h+='<div class="det"><span class="tm">['+esc(a[1])+']</span>\n'+esc(a[2])+'</div>'; }
+    } else {
+      h+='<textarea rows="1" data-k="'+base+'.abx.'+(r-1)+'" placeholder="アビリティ名と効果を記入">'+esc(u.abx[r-1])+'</textarea>';
+    }
+    h+='</div>';
+  }
+  return h;
+}
+function listSel(arr, key, val, label, base, rr){
+  var o=[['','(なし)']].concat(arr.map(function(x){return [x[0],x[0]];})); o.push([OTHER,'その他(自由入力)']);
+  return sel(base+'.'+key, val, label, o, '', true);
+}
+function detailOf(arr, name){
+  for (var i=0;i<arr.length;i++) if (arr[i][0]===name && arr[i][2]) return '<div class="det" style="font-size:12px;background:#f6f1e4;border-radius:3px;padding:4px 6px;margin-top:2px;white-space:pre-wrap"><span class="tm" style="color:#666">['+esc(arr[i][1])+']</span>\n'+esc(arr[i][2])+'</div>';
+  return '';
+}
+function renderUnits(){
+  var html='<h2>連隊・ユニット管理</h2>'+
+    '<p class="note noprint">ジェネラル連隊は英雄でないユニットを4個まで、その他の連隊は3個まで編入できます。各連隊の最初のユニットがリーダー(英雄)です。ユニットの道は、英雄/非英雄のチェックに応じて選べるものが変わります。</p>';
+  S.regs.forEach(function(R, ri){
+    var gen = ri===0;
+    html+='<div class="reg'+(gen?' gen':'')+'"><div class="reg-head"><span class="title">連隊 '+(ri+1)+(gen?'(ジェネラル連隊)':'')+'</span>'+
+      '<div class="nm"><input type="text" data-k="regs.'+ri+'.name" value="'+esc(R.name)+'" placeholder="連隊名"></div>'+
+      '<span class="cnt" id="rc'+ri+'"></span>'+
+      (gen?'':'<button class="small danger acts" data-act="rdel" data-ri="'+ri+'">連隊を削除</button>')+'</div>';
+    R.units.forEach(function(u, ui){
+      var p='regs.'+ri+'.units.'+ui;
+      var leader = ui===0;
+      var role = (gen&&leader)?'ジェネラル':(leader?'連隊リーダー':'編入ユニット');
+      var moveOpts = S.regs.map(function(r2,i2){ return '<option value="'+i2+'"'+(i2===ri?' selected':'')+'>連隊'+(i2+1)+'へ</option>'; }).join('');
+      html+='<div class="unit'+(leader?' leader':'')+'"><div class="unit-head"><span class="badge'+(leader?' l':'')+'">'+role+'</span>'+
+        '<div class="uname">'+inp(p+'.name',u.name,'ユニット名')+'</div>'+
+        '<div class="acts noprint"><button class="small" data-act="up" data-ri="'+ri+'" data-ui="'+ui+'">↑</button><button class="small" data-act="down" data-ri="'+ri+'" data-ui="'+ui+'">↓</button>'+
+        '<select data-mv="'+ri+'.'+ui+'">'+moveOpts+'</select>'+
+        ((gen&&leader)?'':'<button class="small danger" data-act="udel" data-ri="'+ri+'" data-ui="'+ui+'">削除</button>')+'</div></div>'+
+        '<div class="grid g4">'+
+        inp(p+'.warscroll',u.warscroll,'Warscroll / 兵種')+
+        inp(p+'.pts',u.pts,'ポイント(上限300)','number')+
+        inp(p+'.models',u.models,'モデル数','number')+
+        '<div style="display:flex;flex-direction:column;justify-content:end;gap:2px">'+chk(p+'.hero',u.hero,'英雄',true)+chk(p+'.big',u.big,'大型獣・戦闘兵器')+chk(p+'.unique',u.unique,'固有ユニット')+'</div>'+
+        sel(p+'.path',u.path,'道(Path)',pathOptions(u),'span2',true)+
+        sel(p+'.rank',u.rank,'現在の階級',RANKS.map(function(n,i){return [i,n];}),'',true)+
+        '<div id="uw'+ri+'_'+ui+'" class="hint" style="align-self:end"></div>'+
+        '</div>'+
+        abilBlock(u,p)+
+        '<div class="grid g4" style="margin-top:6px">'+
+        '<div class="span2">'+listSel(ENHS,'enh',u.enh,'強化(エンハンスメント)',p)+(u.enh===OTHER?area(p+'.enhx',u.enhx,'','',  '強化の名前と効果(自軍バトルトームなど)'):detailOf(ENHS,u.enh))+'</div>'+
+        '<div class="span2">'+listSel(ARTS,'art',u.art,'神器(アーティファクト)',p)+(u.art===OTHER?area(p+'.artx',u.artx,'','','神器の名前と効果(自軍バトルトームなど)'):detailOf(ARTS,u.art))+'</div>'+
+        area(p+'.memo',u.memo,'メモ(追加能力など)','span4')+
+        '</div></div>';
+    });
+    html+='<button class="small addbtn" data-act="uadd" data-ri="'+ri+'">+ ユニット追加(連隊'+(ri+1)+')</button></div>';
+  });
+  html+='<button class="addbtn" data-act="radd">+ 連隊追加</button>';
+  document.getElementById('s-units').innerHTML=html;
+}
+
+/* ===== Arcane Tome ===== */
+function rowList(key, list, nameLabel, effLabel){
+  var h='', pre = key==='spells'?SPELLS:(key==='prayers'?PRAYERS:null);
+  var kind = key==='spells'?'呪文':'奇跡';
+  var src = pre ? S.tome.src[key] : 'army';
+  if (pre){
+    h+='<select data-src="'+key+'" style="margin-bottom:4px"><option value="">どちらから選ぶか選択…</option>'+
+      '<option value="common"'+(src==='common'?' selected':'')+'>冷厳峰の共通'+kind+'から3つ</option>'+
+      '<option value="army"'+(src==='army'?' selected':'')+'>自軍(バトルトーム)の'+kind+'から</option></select>';
+    if (!src) return h+'<div class="hint">冷厳峰の共通と自軍固有は混ぜて選べません。先にどちらかを選んでください。</div>';
+    if (src==='common'){
+      var have=list.map(function(r){return r.n;});
+      h+='<select class="noprint" data-add="'+key+'" style="margin-bottom:4px"><option value="">共通'+kind+'を追加…</option>'+
+        pre.map(function(x,i){ var nm=x[0]+(x[1]?'(❖'+x[1]+')':''); return have.indexOf(nm)>=0?'':'<option value="'+i+'">'+esc(nm)+'</option>'; }).join('')+'</select>';
+    }
+  }
+  list.forEach(function(r,i){
+    h+='<div class="row"><input type="text" data-k="tome.'+key+'.'+i+'.n" value="'+esc(r.n)+'" placeholder="'+nameLabel+'">'+
+       '<textarea rows="1" data-k="tome.'+key+'.'+i+'.e" placeholder="'+effLabel+'">'+esc(r.e)+'</textarea>'+
+       '<button class="small danger rowdel" data-act="tdel" data-key="'+key+'" data-i="'+i+'">×</button></div>';
+  });
+  return h+(src==='common'?'':'<button class="small addbtn" data-act="tadd" data-key="'+key+'">+ 追加</button>');
+}
+function renderTome(){
+  var t=S.tome;
+  document.getElementById('s-tome').innerHTML=
+    '<h2>⑦ 呪文・奇跡・顕現</h2>'+
+    '<p class="note">呪文は自軍バトルトームの呪文伝承か、冷厳峰の共通呪文から3つ(自軍固有の呪文と混ぜて選ぶことはできません)。奇跡も同様に3つ。❖の数字は詠唱値・祈願値です。顕現伝承は通常バトルと同じ(陣営または共通の顕現伝承から1つ)。</p>'+
+    '<div class="tome">'+
+    '<div><label><b>呪文</b> <span id="cntSp" class="hint"></span></label>'+rowList('spells',t.spells,'呪文名','効果')+'</div>'+
+    '<div><label><b>奇跡</b> <span id="cntPr" class="hint"></span></label>'+rowList('prayers',t.prayers,'奇跡名','効果')+'</div>'+
+    '<div><label><b>顕現伝承(1つ選ぶ)</b></label><input type="text" data-k="tome.lore" value="'+esc(t.lore)+'" placeholder="伝承名(陣営または共通の顕現伝承)" style="margin-bottom:6px"><label><b>伝承内の顕現</b> <span id="cntMa" class="hint"></span></label>'+rowList('manifs',t.manifs,'顕現名','効果')+'</div>'+
+    '</div>';
+}
+
+/* ===== 褒賞 ===== */
+function renderRewards(){
+  var h='<h2>獲得した褒賞</h2><p class="note">戦闘後、勝者が褒賞表をダイスで2個決め、勝者がどちらかを獲得し、もう1個は対戦相手が獲得します。</p>';
+  S.rewards.forEach(function(r,i){
+    h+='<div class="row"><input type="text" data-k="rewards.'+i+'.n" value="'+esc(r.n)+'" placeholder="褒賞名">'+
+      '<textarea rows="1" data-k="rewards.'+i+'.e" placeholder="効果 / 使用済みか">'+esc(r.e)+'</textarea>'+
+      '<button class="small danger rowdel" data-act="wdel" data-i="'+i+'">×</button></div>';
+  });
+  h+='<button class="small addbtn" data-act="wadd">+ 追加</button>';
+  document.getElementById('s-rewards').innerHTML=h;
+}
+
+/* ===== バトルログ(戦闘後の昇級つき) ===== */
+function allUnits(){
+  var o=[['','(未選択)']];
+  S.regs.forEach(function(R,ri){ R.units.forEach(function(u,ui){ o.push([u.uid,'連隊'+(ri+1)+' '+(ui===0?'★':'')+(u.name||'(名称未入力)')]); }); });
+  return o;
+}
+function findUnit(id){ var f=null; S.regs.forEach(function(R){ R.units.forEach(function(u){ if(u.uid===id) f=u; }); }); return f; }
+function renderLog(){
+  var uo=allUnits();
+  var h='<h2>バトルログ・戦闘後の昇級</h2>'+
+    '<p class="note">①対戦相手に「一番活躍したユニット」を選んでもらい、その道の階級を1段階上げる。②バトル終了時に全滅しておらず、①で選ばれていないユニットを1つ選び、階級を1段階上げる。選んだら「昇級を反映」を押すとユニットの階級が上がります(取り消しも可能)。</p>'+
+    '<div class="logwrap"><table class="log"><thead><tr><th style="width:28px">#</th><th>バトルプラン</th><th>対戦相手</th><th style="width:66px">結果</th><th style="width:48px">鉱石(自)</th><th style="width:48px">鉱石(相)</th><th>褒賞</th><th>①相手が選んだ活躍ユニット</th><th>②生存・未選出ユニット</th><th>昇級</th><th>メモ</th><th class="rowdel" style="width:28px"></th></tr></thead><tbody>';
+  S.log.forEach(function(r,i){
+    var p='log.'+i+'.', done=r.ap&&r.ap.length;
+    var uopts=function(cur){ return uo.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>';}).join(''); };
+    h+='<tr><td><input type="text" data-k="'+p+'no" value="'+esc(r.no)+'"></td>'+
+      '<td><input type="text" data-k="'+p+'plan" value="'+esc(r.plan)+'"></td>'+
+      '<td><input type="text" data-k="'+p+'opp" value="'+esc(r.opp)+'"></td>'+
+      '<td><select data-k="'+p+'res">'+['','勝ち','負け','引分'].map(function(o){return '<option'+(o===r.res?' selected':'')+'>'+o+'</option>';}).join('')+'</select></td>'+
+      '<td><input type="number" data-k="'+p+'my" value="'+esc(r.my)+'"></td>'+
+      '<td><input type="number" data-k="'+p+'their" value="'+esc(r.their)+'"></td>'+
+      '<td><textarea rows="1" data-k="'+p+'rew">'+esc(r.rew)+'</textarea></td>'+
+      '<td><select data-k="'+p+'up1"'+(done?' disabled':'')+'>'+uopts(r.up1)+'</select></td>'+
+      '<td><select data-k="'+p+'up2"'+(done?' disabled':'')+'>'+uopts(r.up2)+'</select></td>'+
+      '<td style="white-space:nowrap"><button class="small noprint" data-act="lapply" data-i="'+i+'">'+(done?'反映済み(取消)':'昇級を反映')+'</button>'+(done?'<span class="printonly-ok hint"> 反映済</span>':'')+'</td>'+
+      '<td><textarea rows="1" data-k="'+p+'memo">'+esc(r.memo)+'</textarea></td>'+
+      '<td class="rowdel"><button class="small danger" data-act="ldel" data-i="'+i+'">×</button></td></tr>';
+  });
+  h+='</tbody></table></div><button class="small addbtn" data-act="ladd" style="margin-top:6px">+ 行を追加</button>';
+  document.getElementById('s-log').innerHTML=h;
+}
+
+/* ===== 集計・警告 ===== */
+function updTotals(){
+  var tot=0, bigN=0, warns=[];
+  S.regs.forEach(function(R,ri){
+    var limit = ri===0?4:3, members=0, over=0;
+    R.units.forEach(function(u,ui){
+      tot+=num(u.pts); if(u.big) bigN++;
+      var w=[];
+      if (num(u.pts)>300) w.push('300pt超過');
+      if (u.unique) w.push('固有ユニットは編成不可');
+      if (ui===0 && !u.hero) w.push('リーダーは英雄にしてください');
+      if (ui>0 && u.hero) w.push('編入ユニットに英雄は入れません');
+      if (u.rank>0 && !u.path) w.push('道が未選択');
+      var el=document.getElementById('uw'+ri+'_'+ui);
+      if (el){ el.textContent=w.join(' / '); el.className=w.length?'warn':'hint'; }
+      if (ui>0) members++;
+      if (w.length) warns.push('連隊'+(ri+1)+' '+(ui===0?'リーダー':'編入'+ui)+'「'+(u.name||'名称未入力')+'」: '+w.join(' / '));
+    });
+    var c=document.getElementById('rc'+ri);
+    if (c){ c.textContent='編入 '+members+'/'+limit+' ユニット'; c.className='cnt '+(members>limit?'warn':'hint'); }
+    if (members>limit) warns.push('連隊'+(ri+1)+': 編入ユニットが上限('+limit+')を超えています');
+  });
+  if (bigN>2) warns.push('大型獣・戦闘兵器は合計2ユニットまで(現在 '+bigN+')');
+  var start=num(S.h.startPts);
+  var el=document.getElementById('totPts');
+  if (el){
+    el.innerHTML=tot+' pt / '+start+' pt'+(start&&tot>start?' <span class="warn">(+'+(tot-start)+' 超過)</span>':'');
+  }
+  if (start&&tot>start) warns.push('合計ポイントが '+start+' pt を超えています('+tot+' pt)');
+  var fp=S.gen.rows.reduce(function(a,r){return a+num(r.p);},0), fm=num(S.gen.fateMax);
+  var fe=document.getElementById('fpSum');
+  if (fe){ fe.innerHTML=fp+' / '+fm+' FP'+(fp>fm?' <span class="warn">(超過)</span>':''); }
+  if (fp>fm) warns.push('運命ポイントが上限を超えています('+fp+'/'+fm+')');
+  var my=S.log.reduce(function(a,r){return a+num(r.my);},0), th=S.log.reduce(function(a,r){return a+num(r.their);},0);
+  var oe=document.getElementById('orePts'); if(oe) oe.textContent='自分 '+my+' / 相手 '+th;
+  var sp=S.tome.spells.filter(function(r){return r.n;}).length, pr=S.tome.prayers.filter(function(r){return r.n;}).length, ma=S.tome.manifs.filter(function(r){return r.n;}).length;
+  [['cntSp',sp,3],['cntPr',pr,3],['cntMa',ma,0]].forEach(function(a){
+    var e=document.getElementById(a[0]); if(e){ e.textContent=a[2]?'('+a[1]+'/'+a[2]+')':'('+a[1]+'個)'; e.className=(a[2]&&a[1]>a[2])?'warn':'hint'; }
+  });
+  [['spells','呪文'],['prayers','奇跡']].forEach(function(a){
+    var l=S.tome[a[0]].filter(function(r){return r.n;}), c=l.filter(function(r){return r.c;}).length;
+    if (c>0 && c<l.length) warns.push('冷厳峰の共通'+a[1]+'は、自軍固有の'+a[1]+'と混ぜて選べません');
+  });
+  if (sp>3) warns.push('呪文は3つまで'); if (pr>3) warns.push('奇跡は3つまで'); 
+  document.getElementById('warns').innerHTML=warns.map(function(w){return '<div>⚠ '+esc(w)+'</div>';}).join('');
+}
+
+function renderAll(){ renderHead(); renderGen(); renderUnits(); renderTome(); renderRewards(); renderLog(); updTotals(); autosizeAll(); }
+function autosize(el){ el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
+function autosizeAll(){ document.querySelectorAll('textarea').forEach(autosize); }
+
+function setPath(path, value){
+  var keys=path.split('.'), o=S;
+  for(var i=0;i<keys.length-1;i++) o=o[keys[i]];
+  var last=keys[keys.length-1], cur=o[last];
+  if (typeof cur==='number' && last==='rank') value=parseInt(value,10)||0;
+  o[last]=value;
+}
+
+/* ===== イベント ===== */
+document.addEventListener('input', function(e){
+  var t=e.target; if(!t.dataset||!t.dataset.k) return;
+  if (t.tagName==='SELECT' || t.type==='checkbox') return; // change で処理
+  setPath(t.dataset.k, t.value);
+  if(t.tagName==='TEXTAREA') autosize(t);
+  if(/^regs\.\d+\.units\.\d+\.name$/.test(t.dataset.k)) { renderLog(); }
+  updTotals(); save();
+});
+document.addEventListener('change', function(e){
+  var t=e.target;
+  if (t.dataset && t.dataset.src!==undefined){
+    var k2=t.dataset.src, list2=S.tome[k2];
+    var named=list2.some(function(r){return r.n||r.e;});
+    if (named && t.value!==S.tome.src[k2] && !confirm('選び直すと、いま入力している内容が消えます。よろしいですか?')){ renderTome(); updTotals(); return; }
+    if (t.value!==S.tome.src[k2]) S.tome[k2]=[{n:'',e:''}];
+    S.tome.src[k2]=t.value;
+    if (t.value==='common') S.tome[k2]=[];
+    save(); renderAll(); return;
+  }
+  if (t.dataset && t.dataset.add){
+    if (t.value==='') return;
+    var key=t.dataset.add, src=key==='spells'?SPELLS:PRAYERS, x=src[parseInt(t.value,10)], list=S.tome[key];
+    var item={n:x[0]+(x[1]?'(❖'+x[1]+')':''), e:x[2], c:1};
+    if (list.length===1 && !list[0].n && !list[0].e) list[0]=item; else list.push(item);
+    save(); renderAll(); return;
+  }
+  if (t.dataset && t.dataset.mv){
+    var a=t.dataset.mv.split('.').map(Number), to=parseInt(t.value,10);
+    if (to!==a[0]){ var u=S.regs[a[0]].units.splice(a[1],1)[0];
+      if(!S.regs[a[0]].units.length) S.regs[a[0]].units.push(blankUnit(true,a[0]===0?1:0));
+      S.regs[to].units.push(u); save(); renderAll(); }
+    return;
+  }
+  if(!t.dataset||!t.dataset.k) return;
+  setPath(t.dataset.k, t.type==='checkbox'?t.checked:t.value);
+  var k=t.dataset.k;
+  if (t.dataset.r){
+    // 英雄切替・道変更時は、選択できない道や無効な能力選択を整える
+    var m=k.match(/^regs\.(\d+)\.units\.(\d+)\.(hero|path)$/);
+    if (m){ var u2=S.regs[m[1]].units[m[2]];
+      if (m[3]==='path') { u2.ab=['','','','']; u2.abx=['','','','']; }
+      var P=PMAP[u2.path]; if (P && !(P.who==='b'||(u2.hero?P.who==='h':P.who==='n'))) { u2.path=''; u2.ab=['','','','']; }
+    }
+    save(); renderAll(); return;
+  }
+  updTotals(); save();
+});
+function newUnitFor(ri){ return blankUnit(false,0); }
+document.addEventListener('click', function(e){
+  var b=e.target.closest('[data-act]'); if(!b) return;
+  var a=b.dataset.act, i=+b.dataset.i, ri=+b.dataset.ri, ui=+b.dataset.ui, k=b.dataset.key;
+  if(a==='radd') S.regs.push(blankReg('', false));
+  else if(a==='rdel'){ if(!confirm('この連隊とユニットをすべて削除しますか?')) return; S.regs.splice(ri,1); }
+  else if(a==='uadd') S.regs[ri].units.push(newUnitFor(ri));
+  else if(a==='udel'){ if(!confirm('このユニットを削除しますか?')) return; var us=S.regs[ri].units; us.splice(ui,1); if(!us.length) us.push(blankUnit(true)); }
+  else if(a==='up'&&ui>0){ var us1=S.regs[ri].units, x=us1.splice(ui,1)[0]; us1.splice(ui-1,0,x); }
+  else if(a==='down'&&ui<S.regs[ri].units.length-1){ var us2=S.regs[ri].units, y=us2.splice(ui,1)[0]; us2.splice(ui+1,0,y); }
+  else if(a==='gadd') S.gen.rows.push({k:'',v:'',p:'',m:''});
+  else if(a==='gdel'){ S.gen.rows.splice(i,1); if(!S.gen.rows.length) S.gen.rows.push({k:'',v:'',p:'',m:''}); }
+  else if(a==='gpreset'){
+    var have=S.gen.rows.filter(function(r){return r.k||r.v;});
+    S.gen.rows = have.concat(GEN_PRESET.filter(function(n){return !have.some(function(r){return r.k===n;});}).map(function(n){return {k:n,v:'',p:'',m:''};}));
+  }
+  else if(a==='tadd') S.tome[k].push({n:'',e:''});
+  else if(a==='tdel'){ S.tome[k].splice(i,1); if(!S.tome[k].length && !(S.tome.src[k]==='common')) S.tome[k].push({n:'',e:''}); }
+  else if(a==='wadd') S.rewards.push({n:'',e:''});
+  else if(a==='wdel'){ S.rewards.splice(i,1); if(!S.rewards.length) S.rewards.push({n:'',e:''}); }
+  else if(a==='lapply'){
+    var row=S.log[i];
+    if(row.ap&&row.ap.length){ row.ap.forEach(function(id){ var u=findUnit(id); if(u) u.rank=Math.max(0,u.rank-1); }); row.ap=[]; }
+    else {
+      var ids=[row.up1,row.up2].filter(function(x,j,arr){return x&&arr.indexOf(x)===j;});
+      if(!ids.length){ alert('昇級させるユニットを選んでください'); return; }
+      var bad=ids.map(findUnit).filter(function(u){return u&&!u.path;});
+      if(bad.length && !confirm('道が未選択のユニットがあります('+bad.map(function(u){return u.name||'名称未入力';}).join(', ')+')。階級だけ上げますか?')) return;
+      row.ap=[]; ids.forEach(function(id){ var u=findUnit(id); if(u&&u.rank<4){ u.rank++; row.ap.push(id); } });
+      if(!row.ap.length){ alert('すでに最高階級(伝説)です'); return; }
+    }
+  }
+  else if(a==='ladd') S.log.push(blankLog(S.log.length+1));
+  else if(a==='ldel'){ S.log.splice(i,1); if(!S.log.length) S.log.push(blankLog(1)); }
+  else return;
+  save(); renderAll();
+});
+
+document.getElementById('btnPrint').onclick=function(){ autosizeAll(); window.print(); };
+window.addEventListener('beforeprint', autosizeAll);
+document.getElementById('btnExport').onclick=function(){
+  var name=(S.h.player||'roster')+'_'+(S.h.army||'ptg');
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+document.getElementById('btnImport').onclick=function(){ document.getElementById('fileIn').click(); };
+document.getElementById('fileIn').onchange=function(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{ S=merge(blank(), JSON.parse(r.result)); save(); renderAll(); }
+    catch(err){ alert('読み込めませんでした: '+err.message); }
+  };
+  r.readAsText(f); ev.target.value='';
+};
+document.getElementById('btnReset').onclick=function(){
+  if(!confirm('入力内容をすべて消去します。よろしいですか?(事前に「データ保存」を推奨)')) return;
+  S=blank(); save(); renderAll();
+};
+
+S=load(); renderAll();
+})();
+</script>
+</body>
+</html>
