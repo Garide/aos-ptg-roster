@@ -294,7 +294,7 @@ function detailOf(arr, name){
 }
 function renderUnits(){
   var html='<h2>連隊・ユニット管理</h2>'+
-    '<p class="note noprint">ジェネラル連隊は英雄でないユニットを4個まで、その他の連隊は3個まで編入できます。各連隊の最初のユニットがリーダー(英雄)です。ユニットの道は、英雄/非英雄のチェックに応じて選べるものが変わります。</p>';
+    '<p class="note noprint">ジェネラル連隊は英雄でないユニットを4個まで、その他の連隊は3個まで編入できます。各連隊の最初のユニットがリーダー(英雄)です。ユニットの道は、英雄/非英雄のチェックに応じて選べるものが変わります。英雄特性と神器は、軍全体で1つずつです。</p>';
   S.regs.forEach(function(R, ri){
     var gen = ri===0;
     html+='<div class="reg'+(gen?' gen':'')+'"><div class="reg-head"><span class="title">連隊 '+(ri+1)+(gen?'(ジェネラル連隊)':'')+'</span>'+
@@ -434,6 +434,10 @@ function updTotals(){
     if (c){ c.textContent='編入 '+members+'/'+limit+' ユニット'; c.className='cnt '+(members>limit?'warn':'hint'); }
     if (members>limit) warns.push('連隊'+(ri+1)+': 編入ユニットが上限('+limit+')を超えています');
   });
+  var enhN=0, artN=0;
+  S.regs.forEach(function(R){ R.units.forEach(function(u){ if(u.enh) enhN++; if(u.art) artN++; }); });
+  if (enhN>1) warns.push('英雄特性は軍全体で1つまで(現在 '+enhN+')');
+  if (artN>1) warns.push('神器は軍全体で1つまで(現在 '+artN+')');
   if (bigN>2) warns.push('大型獣・戦闘兵器は合計2ユニットまで(現在 '+bigN+')');
   var start=num(S.h.startPts);
   var el=document.getElementById('totPts');
